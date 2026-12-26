@@ -1,8 +1,7 @@
-ocument.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
-  // Элементы интерфейса
   const mainMenu = document.getElementById('mainMenu');
   const startBtn = document.getElementById('startBtn');
   const menuBtn = document.getElementById('menuBtn');
@@ -24,7 +23,7 @@ ocument.addEventListener('DOMContentLoaded', () => {
   let timerInterval;
   let soundEnabled = true;
 
-  // --- ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API) ---
+  // --- ЗВУКОВОЙ СИНТЕЗАТОР ---
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
 
@@ -83,9 +82,7 @@ ocument.addEventListener('DOMContentLoaded', () => {
         osc.start(now);
         osc.stop(now + 0.45);
       }
-    } catch (e) {
-      // Игнорируем ошибку до первого взаимодействия пользователя
-    }
+    } catch (e) {}
   }
 
   soundToggleBtn.addEventListener('click', () => {
@@ -94,7 +91,7 @@ ocument.addEventListener('DOMContentLoaded', () => {
     if (soundEnabled) playSound('steal');
   });
 
-  // --- КЛАВИАТУРА И СЕНСОРНОЕ УПРАВЛЕНИЕ ---
+  // --- УПРАВЛЕНИЕ (КЛАВИАТУРА + СЕНСОР) ---
   const keys = {};
 
   window.addEventListener('keydown', (e) => {
@@ -132,7 +129,7 @@ ocument.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('lostpointercapture', deactivate);
   });
 
-  // --- ИГРОВЫЕ ОБЪЕКТЫ ---
+  // --- ОБЪЕКТЫ ИГРЫ ---
   const hoops = [
     { x: 65, y: 215, rimX: 102, rimY: 215, rimRadius: 28, side: 'left' },
     { x: 835, y: 215, rimX: 798, rimY: 215, rimRadius: 28, side: 'right' }
@@ -245,7 +242,7 @@ ocument.addEventListener('DOMContentLoaded', () => {
     mainMenu.classList.remove('hidden');
   });
 
-  // --- ИСКУССТВЕННЫЙ ИНТЕЛЛЕКТ ---
+  // --- ЛОГИКА БОТОВ И ИГРОКОВ ---
   function updateBot(bot) {
     bot.aiDecisionTimer++;
     const distToHoop = Math.abs(bot.x - bot.targetHoop.rimX);
@@ -315,11 +312,10 @@ ocument.addEventListener('DOMContentLoaded', () => {
       if (keys[p.controls.action]) {
         if (p.hasBall) {
           shootBall(p);
-Используйте код с осторожностью.
-} else if (ball.owner && ball.owner.team !== p.team && p.stealCooldown === 0) {
-if (Math.hypot(p.x - ball.owner.x, p.y - ball.owner.y) < 58) {
-stealBall(p, ball.owner);
-}
+        } else if (ball.owner && ball.owner.team !== p.team && p.stealCooldown === 0) {
+          if (Math.hypot(p.x - ball.owner.x, p.y - ball.owner.y) < 58) {
+            stealBall(p, ball.owner);
+          }
 }
 }
 }
@@ -369,14 +365,12 @@ ball.vy += GRAVITY * 0.85;
 ball.x += ball.vx;
 ball.y += ball.vy;
 ball.angle += ball.vx * 0.06;
-// Пол
 if (ball.y + ball.radius > FLOOR_Y) {
 if (Math.abs(ball.vy) > 2.5) playSound('bounce');
 ball.y = FLOOR_Y - ball.radius;
 ball.vy = -ball.vy * 0.72;
 ball.vx *= 0.92;
 }
-// Стены и потолок
 if (ball.x - ball.radius < 0) {
 ball.x = ball.radius;
 ball.vx = -ball.vx * 0.7;
@@ -389,7 +383,6 @@ if (ball.y - ball.radius < 0) {
 ball.y = ball.radius;
 ball.vy = -ball.vy * 0.5;
 }
-// Кольца и щиты
 hoops.forEach((h) => {
 const boardX = h.side === 'left' ? h.x - 10 : h.x;
 if (
@@ -413,7 +406,6 @@ ball.vx = Math.cos(angle) * speed;
 ball.vy = Math.sin(angle) * speed;
 }
 });
-// Гол
 if (
 ball.scoredCooldown === 0 &&
 ball.vy > 0 &&
@@ -431,7 +423,6 @@ score2El.textContent = scoreTeam2;
 }
 }
 });
-// Подбор мяча
 for (const p of players) {
 if (p.stealCooldown === 0 && ball.scoredCooldown < 35) {
 if (
@@ -447,7 +438,7 @@ break;
 }
 }
 }
-// --- РЕАЛИСТИЧНАЯ ОТРИСОВКА АРЕНЫ, ИГРОКОВ И МЯЧА ---
+// --- ОТРИСОВКА ---
 function drawArena() {
 const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
 wallGrad.addColorStop(0, '#121629');
@@ -455,7 +446,6 @@ wallGrad.addColorStop(0.65, '#1e2749');
 wallGrad.addColorStop(1, '#2b355c');
 ctx.fillStyle = wallGrad;
 ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
-// Прожекторы под потолком (исправленный массив координат)
 const spotlights =;
 spotlights.forEach((lx) => {
 const beam = ctx.createRadialGradient(lx, 10, 5, lx, 160, 220);
@@ -471,7 +461,6 @@ ctx.fill();
 ctx.fillStyle = '#fff9d6';
 ctx.fillRect(lx - 18, 0, 36, 6);
 });
-// Силуэты трибун
 ctx.fillStyle = 'rgba(10, 12, 22, 0.55)';
 for (let row = 0; row < 3; row++) {
 const ry = 310 + row * 35;
@@ -482,7 +471,6 @@ ctx.arc(sx + (row % 2) * 10, ry - 4, 7, 0, Math.PI * 2);
 ctx.fill();
 }
 }
-// Паркет
 const floorGrad = ctx.createLinearGradient(0, FLOOR_Y, 0, canvas.height);
 floorGrad.addColorStop(0, '#df9e55');
 floorGrad.addColorStop(0.3, '#c8833b');
@@ -497,7 +485,6 @@ ctx.moveTo(0, py);
 ctx.lineTo(canvas.width, py);
 ctx.stroke();
 }
-// Разметка площадки
 ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
 ctx.lineWidth = 3;
 ctx.beginPath();
@@ -565,13 +552,9 @@ ctx.fillStyle = '#ffffff';
 ctx.fillRect(p.x + 5, p.y + 66 + legSwing * 0.4, 10, 6);
 ctx.fillRect(p.x + 19, p.y + 66 - legSwing * 0.4, 10, 6);
 ctx.fillStyle = p.secondaryColor;
-ctx.beginPath();
-ctx.roundRect(p.x + 2, p.y + 42, p.width - 4, 16, 3);
-ctx.fill();
+ctx.fillRect(p.x + 2, p.y + 42, p.width - 4, 16);
 ctx.fillStyle = p.primaryColor;
-ctx.beginPath();
-ctx.roundRect(p.x + 2, p.y + 18, p.width - 4, 26, 4);
-ctx.fill();
+ctx.fillRect(p.x + 2, p.y + 18, p.width - 4, 26);
 ctx.fillStyle = p.secondaryColor;
 ctx.fillRect(p.x + 2, p.y + 20, 3, 22);
 ctx.fillRect(p.x + p.width - 5, p.y + 20, 3, 22);
